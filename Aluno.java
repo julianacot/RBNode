@@ -13,36 +13,32 @@ public class Aluno implements Comparable<Aluno> {
         this.faltas = faltas;
     }
 
-    // Getters
-    public String getRA() {
+    
+    public String getRa() {
         return ra;
+    }
+    public void setRa(String ra) {
+        this.ra = ra;
     }
 
     public String getNome() {
         return nome;
     }
+     public void setNome(String nome) {
+        this.nome = nome;
+    }
 
     public double getMedia() {
         return media;
+    }
+    public void setMedia(double media) {
+        this.media = media;
     }
 
     public int getFaltas() {
         return faltas;
     }
-
-    // Setters
-    public void setRA(String ra) {
-        this.ra = ra;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public void setMedia(double media) {
-        this.media = media;
-    }
-
+ 
     public void setFaltas(int faltas) {
         this.faltas = faltas;
     }

@@ -1,28 +1,83 @@
+import java.util.LinkedList;
+import java.util.Queue;
+
+
 public class RBTree {
 
     private RBNode raiz;
 
-    // Construtor
     public RBTree() {
         raiz = null;
     }
 
-    // Verifica se a árvore está vazia
     public boolean isEmpty() {
         return raiz == null;
     }
 
-    // Inserção pelo RA
+    // ============ ROTAÇÕES ============
+
+    private void rotacaoEsquerda(RBNode x) {
+
+        RBNode y = x.getRight();
+
+        x.setRight(y.getLeft());
+
+        if (y.getLeft() != null) {
+            y.getLeft().setParent(x);
+        }
+
+        y.setParent(x.getParent());
+
+        if (x.getParent() == null) {
+            raiz = y;
+        } 
+        else if (x == x.getParent().getLeft()) {
+            x.getParent().setLeft(y);
+        } 
+        else {
+            x.getParent().setRight(y);
+        }
+
+        y.setLeft(x);
+        x.setParent(y);
+    }
+
+    private void rotacaoDireita(RBNode y) {
+
+        RBNode x = y.getLeft();
+
+        y.setLeft(x.getRight());
+
+        if (x.getRight() != null) {
+            x.getRight().setParent(y);
+        }
+
+        x.setParent(y.getParent());
+
+        if (y.getParent() == null) {
+            raiz = x;
+        } 
+        else if (y == y.getParent().getRight()) {
+            y.getParent().setRight(x);
+        } 
+        else {
+            y.getParent().setLeft(x);
+        }
+
+        x.setRight(y);
+        y.setParent(x);
+    }
+
+    // ============ INSERÇÃO ============
+
     public void inserir(Aluno valor) {
 
-        // Cria o nó da árvore com o aluno
         RBNode folha = new RBNode(valor);
         folha.setLeft(null);
         folha.setRight(null);
         folha.setParent(null);
-        folha.setColor(Color.RED); // todo novo nó entra vermelho
+        folha.setColor(Color.RED);
 
-        // Se a árvore estiver vazia, raiz recebe o nó e fica preta
         if (isEmpty()) {
             raiz = folha;
             raiz.setColor(Color.BLACK);
@@ -32,33 +87,178 @@ public class RBTree {
         RBNode aux = raiz;
         RBNode pai = null;
 
-        // Percorre a árvore para achar a posição correta
         while (aux != null) {
+
             pai = aux;
 
-            if (valor.getRA().compareTo(aux.getInfo().getRA()) == 0) {
-                // RA repetido, não insere
-                System.out.println("RA repetido: " + valor.getRA());
+            if (valor.getRa().compareTo(aux.getInfo().getRa()) == 0) {
+                System.out.println("Ra repetido: " + valor.getRa());
                 return;
-            } else if (valor.getRA().compareTo(aux.getInfo().getRA()) < 0) {
+            } 
+            else if (valor.getRa().compareTo(aux.getInfo().getRa()) < 0) {
                 aux = aux.getLeft();
-            } else {
+            } 
+            else {
                 aux = aux.getRight();
             }
         }
 
-        // Conecta o novo nó ao pai
         folha.setParent(pai);
-        if (valor.getRA().compareTo(pai.getInfo().getRA()) < 0) {
+
+        if (valor.getRa().compareTo(pai.getInfo().getRa()) < 0) {
             pai.setLeft(folha);
-        } else {
+        } 
+        else {
             pai.setRight(folha);
         }
 
-        // Aqui viria o fixup da Red-Black
+        fixInsert(folha);
     }
 
-    // Getter da raiz (útil para percursos)
+    // ============ FIX INSERT ============
+
+    private void fixInsert(RBNode node) {
+
+        while (node != raiz && node.getParent() != null && node.getParent().getColor() == Color.RED){
+
+            RBNode pai = node.getParent();
+            RBNode avo = pai.getParent();
+
+            if (pai == avo.getLeft()) {
+
+                RBNode tio = avo.getRight();
+
+                if (tio != null && tio.getColor() == Color.RED) {
+
+                    pai.setColor(Color.BLACK);
+                    tio.setColor(Color.BLACK);
+                    avo.setColor(Color.RED);
+
+                    node = avo;
+                } 
+                else {
+
+                    if (node == pai.getRight()) {
+                        node = pai;
+                        rotacaoEsquerda(node);
+                    }
+
+                    pai.setColor(Color.BLACK);
+                    avo.setColor(Color.RED);
+                    rotacaoDireita(avo);
+                }
+
+            } 
+            else {
+
+                RBNode tio = avo.getLeft();
+
+                if (tio != null && tio.getColor() == Color.RED) {
+
+                    pai.setColor(Color.BLACK);
+                    tio.setColor(Color.BLACK);
+                    avo.setColor(Color.RED);
+
+                    node = avo;
+                } 
+                else {
+
+                    if (node == pai.getLeft()) {
+                        node = pai;
+                        rotacaoDireita(node);
+                    }
+
+                    pai.setColor(Color.BLACK);
+                    avo.setColor(Color.RED);
+                    rotacaoEsquerda(avo);
+                }
+            }
+        }
+
+        raiz.setColor(Color.BLACK);
+    }
+
+    // ============ BUSCA ============
+
+    public Aluno buscar(String ra) {
+
+        RBNode aux = raiz;
+
+        while (aux != null) {
+
+            if(ra.compareTo(aux.getInfo().getRa()) == 0){
+
+                return aux.getInfo();
+            }
+            else if (ra.compareTo(aux.getInfo().getRa()) < 0){
+                aux = aux.getLeft();
+            }
+            else {
+                aux = aux.getRight();
+            }
+        }
+
+        return null;
+    }
+
+    // ============ ALTERAR ============
+
+    public void alterarAluno(String ra, double media, int faltas) {
+
+        Aluno a = buscar(ra);
+
+        if (a != null) {
+            a.setMedia(media);
+            a.setFaltas(faltas);
+        } 
+        else {
+            System.out.println("Aluno não encontrado: " + ra);
+        }
+    }
+
+    // ============ EM ORDEM ============
+
+    public void emOrdem(RBNode no) {
+
+        if (no != null) {
+
+            emOrdem(no.getLeft());
+
+            System.out.println(
+                "(" + no.getInfo() + ", " + no.getColor() + ")"
+            );
+
+            emOrdem(no.getRight());
+        }
+    }
+
+    // ============ POR NÍVEL ============
+
+    public void porNivel() {
+
+        Queue<RBNode> fila = new LinkedList<>();
+        fila.add(raiz);
+
+        while (!fila.isEmpty()) {
+
+            RBNode atual = fila.poll();
+
+            if (atual != null) {
+
+                System.out.print(
+                    "(" + atual.getInfo() + ", " + atual.getColor() + ") "
+                );
+
+                fila.add(atual.getLeft());
+                fila.add(atual.getRight());
+
+            } 
+            else {
+                System.out.print("null ");
+            }
+        }
+    }
+
     public RBNode getRaiz() {
         return raiz;
     }
